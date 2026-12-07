@@ -77,8 +77,8 @@ impl Validator {
                 Ok(Validator { key, scheme })
             }
             KeyData::Rsa(public_key) => {
-                let e = BigNum::from_slice(public_key.e.as_bytes())?;
-                let n = BigNum::from_slice(public_key.n.as_bytes())?;
+                let e = BigNum::from_slice(public_key.e().as_bytes())?;
+                let n = BigNum::from_slice(public_key.n().as_bytes())?;
                 let rsa = Rsa::from_public_components(n, e)?;
                 let digest = match signature.algorithm() {
                     Algorithm::Rsa { hash } => match hash {

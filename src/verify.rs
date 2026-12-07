@@ -20,7 +20,6 @@ mod tests {
     use crate::verify::verify;
     use base64::Engine;
     use base64::prelude::BASE64_STANDARD;
-    use ssh_encoding::Decode;
     use ssh_key::public::{KeyData, SkEcdsaSha2NistP256, SkEd25519};
     use ssh_key::{PublicKey, Signature};
 
@@ -120,8 +119,7 @@ mod tests {
 
     fn do_verify(pubkey: &str, sig_bytes: &[u8]) -> anyhow::Result<()> {
         let key = PublicKey::from_openssh(pubkey)?;
-        let mut sig_reader = sig_bytes;
-        let sig = Signature::decode(&mut sig_reader)?;
+        let sig = Signature::try_from(sig_bytes)?;
         let key_data = key.key_data();
         // this should not fail
         verify(key_data, b"challenge", &sig)?;
@@ -133,8 +131,7 @@ mod tests {
         let mut buf = sig_bytes.to_vec();
         let len = buf.len();
         buf[len - 1] = !buf[len - 1];
-        let mut sig_reader = buf.as_slice();
-        let sig = Signature::decode(&mut sig_reader)?;
+        let sig = Signature::try_from(buf.as_slice())?;
         assert!(verify(key_data, b"challenge", &sig).is_err());
 
         Ok(())

@@ -1,6 +1,6 @@
 #!/usr/bin/make -f
 
-RUST_VERSION=1.91
+RUST_VERSION=1.97
 
 export CARGO_VENDOR_DIR=vendor
 export PATH=/usr/lib/rust-$(RUST_VERSION)/bin:/usr/bin
